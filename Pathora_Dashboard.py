@@ -234,7 +234,7 @@ LAYOUT = dict(
 # ══════════════════════════════════════════════════════
 @st.cache_data(show_spinner=False)
 def load_data():
-    df_raw = pd.read_csv("/Pathora/Resume.csv")
+    df_raw = pd.read_csv("Resume.csv")
 
     df = df_raw.copy()
     df.dropna(subset=['Category', 'Resume_str'], inplace=True)
