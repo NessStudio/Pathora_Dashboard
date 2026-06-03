@@ -14,9 +14,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-# ══════════════════════════════════════════════════════
 # PAGE CONFIG
-# ══════════════════════════════════════════════════════
 st.set_page_config(
     page_title="Path'Ora - EDA Dashboard",
     page_icon="🧭",
@@ -24,9 +22,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ══════════════════════════════════════════════════════
 # GLOBAL CSS
-# ══════════════════════════════════════════════════════
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
@@ -51,7 +47,6 @@ h1, h2, h3, h4, h5 {
 }
 p, span, label, div { color: #94a3b8; }
 
-/* Hero banner */
 .hero {
     background: linear-gradient(135deg, #0d1f3c 0%, #0a1628 50%, #060a10 100%);
     border: 1px solid #1e3a5f;
@@ -91,7 +86,6 @@ p, span, label, div { color: #94a3b8; }
     letter-spacing: 0.04em; text-transform: uppercase;
 }
 
-/* Section heading */
 .sec-head {
     display: flex; align-items: center; gap: 10px;
     margin: 28px 0 14px 0;
@@ -112,7 +106,6 @@ p, span, label, div { color: #94a3b8; }
 }
 .sec-desc { font-size: 0.8rem; color: #475569 !important; margin: 0; }
 
-/* KPI card */
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
 .kpi-card {
     background: linear-gradient(145deg, #0d1f3c, #060a10);
@@ -136,7 +129,6 @@ p, span, label, div { color: #94a3b8; }
 .kpi-lbl { font-size: 0.78rem; color: #475569 !important; margin-top: 4px; }
 .kpi-note { font-size: 0.72rem; color: #334155 !important; margin-top: 6px; }
 
-/* Insight card */
 .insight {
     background: #0d1f3c;
     border-left: 3px solid #38bdf8;
@@ -147,24 +139,11 @@ p, span, label, div { color: #94a3b8; }
 .insight p { font-size: 0.85rem; color: #7dd3fc !important; margin: 0; line-height: 1.6; }
 .insight strong { color: #bae6fd !important; }
 
-/* Divider */
 .divider { border: none; border-top: 1px solid #1a2744; margin: 24px 0; }
-
-/* Sidebar nav override */
-.nav-item {
-    padding: 9px 14px; border-radius: 8px; cursor: pointer;
-    font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
-    display: flex; align-items: center; gap: 8px;
-    transition: background 0.15s;
-    color: #64748b !important;
-    margin-bottom: 4px;
-}
 </style>
 """, unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════
 # CONSTANTS
-# ══════════════════════════════════════════════════════
 TECH_SKILLS = [
     'python','sql','java','javascript','excel','powerpoint','tableau',
     'machine learning','data analysis','cloud','aws','azure','docker',
@@ -183,35 +162,19 @@ KEYWORDS = {
     'machine learning':'Machine Learning','data analysis':'Data Analysis',
     'certif':'Certification','bachelor':'Bachelor Degree','master':'Master Degree'
 }
-EDU_ORDER  = ['Tidak Ada','Associate/Diploma','Bachelor','Master','PhD']
+EDU_ORDER = ['Tidak Ada','Associate/Diploma','Bachelor','Master','PhD']
 EDU_COLORS = ['#334155','#1e3a5f','#1d4ed8','#2563eb','#38bdf8']
 
-# palette
-C_BLUE   = '#38bdf8'
-C_INDIGO = '#6366f1'
-C_GREEN  = '#34d399'
-C_AMBER  = '#fbbf24'
-C_ROSE   = '#fb7185'
-C_PURPLE = '#a78bfa'
-C_TEAL   = '#2dd4bf'
-PALETTE  = [C_BLUE, C_GREEN, C_INDIGO, C_AMBER, C_ROSE, C_PURPLE, C_TEAL,
-            '#f97316','#84cc16','#e879f9','#22d3ee','#4ade80']
-
-BG      = '#060a10'
-CARD_BG = '#0b1120'
-BORDER  = '#1e3a5f'
-
+PALETTE = ['#38bdf8', '#34d399', '#6366f1', '#fbbf24', '#fb7185', '#a78bfa', '#2dd4bf', '#f97316', '#84cc16']
 LAYOUT = dict(
-    paper_bgcolor=CARD_BG, plot_bgcolor=CARD_BG,
+    paper_bgcolor='#0b1120', plot_bgcolor='#0b1120',
     font=dict(color='#94a3b8', family='DM Sans'),
     margin=dict(l=12, r=12, t=36, b=12),
     xaxis=dict(gridcolor='#0f2035', zerolinecolor='#0f2035'),
     yaxis=dict(gridcolor='#0f2035', zerolinecolor='#0f2035'),
 )
 
-# ══════════════════════════════════════════════════════
 # DATA LOADING
-# ══════════════════════════════════════════════════════
 @st.cache_data(show_spinner=False)
 def load_data():
     df_raw = pd.read_csv("Resume.csv")
@@ -233,40 +196,39 @@ def load_data():
     df['char_count'] = df['Resume_str'].str.len()
 
     def edu_level(t):
-        if re.search(r'ph\.?d|doctorate', t):            return 4
-        if re.search(r'master|m\.s\.|m\.a\.|mba', t):   return 3
+        if re.search(r'ph\.?d|doctorate', t): return 4
+        if re.search(r'master|m\.s\.|m\.a\.|mba', t): return 3
         if re.search(r'bachelor|b\.s\.|b\.a\.|undergraduate', t): return 2
-        if re.search(r'associate|diploma', t):           return 1
+        if re.search(r'associate|diploma', t): return 1
         return 0
+        
     def edu_lbl(l): return {0:'Tidak Ada',1:'Associate/Diploma',2:'Bachelor',3:'Master',4:'PhD'}[l]
     def max_exp(t): return max((int(x) for x in re.findall(r'(\d+)[+]?\s+year[s]?\s+(?:of\s+)?experience',t)), default=0)
     def has_cert(t): return int(bool(re.search(r'certif', t)))
     def cnt_tech(t): return sum(1 for s in TECH_SKILLS if re.search(s, t))
     def cnt_soft(t): return sum(1 for s in SOFT_SKILLS if re.search(s, t))
 
-    df['edu_level']        = df['resume_lower'].apply(edu_level)
-    df['edu_label']        = df['edu_level'].apply(edu_lbl)
+    df['edu_level'] = df['resume_lower'].apply(edu_level)
+    df['edu_label'] = df['edu_level'].apply(edu_lbl)
     df['years_experience'] = df['resume_lower'].apply(max_exp)
-    df['has_cert']         = df['resume_lower'].apply(has_cert)
+    df['has_cert'] = df['resume_lower'].apply(has_cert)
     df['tech_skill_count'] = df['resume_lower'].apply(cnt_tech)
     df['soft_skill_count'] = df['resume_lower'].apply(cnt_soft)
 
     meta = {
-        'raw_rows'   : len(df_raw),
+        'raw_rows' : len(df_raw),
         'clean_rows' : len(df),
-        'removed'    : removed,
-        'missing'    : int(df_raw.isnull().sum().sum()),
+        'removed' : removed,
+        'missing' : int(df_raw.isnull().sum().sum()),
         'duplicates' : int(df_raw.duplicated().sum()),
-        'n_cat'      : df['Category'].nunique(),
+        'n_cat' : df['Category'].nunique(),
     }
     return df_raw, df, meta
 
-with st.spinner("⏳ Memuat dataset..."):
+with st.spinner("Memuat dataset..."):
     df_raw, df, meta = load_data()
 
-# ══════════════════════════════════════════════════════
 # SIDEBAR
-# ══════════════════════════════════════════════════════
 with st.sidebar:
     st.markdown("""
     <div style='text-align:center;padding:20px 0 16px'>
@@ -291,17 +253,15 @@ with st.sidebar:
     <div style='background:#0d1f3c;border:1px solid #1e3a5f;border-radius:10px;padding:14px 16px'>
         <div style='font-size:0.7rem;color:#334155!important;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:8px'>Dataset Info</div>
         <div style='font-size:0.82rem;color:#475569!important;line-height:2'>
-            📁 Resume.csv<br>
-            📋 {meta['clean_rows']:,} resume bersih<br>
-            🏷️ {meta['n_cat']} kategori pekerjaan<br>
-            🧱 7 fitur direkayasa
+            File Resume.csv<br>
+            Total {meta['clean_rows']:,} resume bersih<br>
+            Total {meta['n_cat']} kategori pekerjaan<br>
+            Fitur 7 kolom tambahan
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════
 # HERO & KPI
-# ══════════════════════════════════════════════════════
 st.markdown(f"""
 <div class='hero'>
     <div class='hero-title'>🧭 Path'Ora - Data Insight Dashboard</div>
@@ -338,159 +298,220 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════════════════
 # PAGE 1 - INSIGHT DATASET UMUM
-# ══════════════════════════════════════════════════════════════════
-if page == "📊 General Dataset Insight":
+if page == "📊 Insight Dataset Umum":
     st.markdown("""
     <div class='sec-head'>
         <div class='sec-icon'>📊</div>
-        <div><div class='sec-title'>Distribusi Kategori dan Fitur Pelamar</div>
-        <div class='sec-desc'>Menganalisis sebaran jumlah resume dan tingkat pendidikan yang diekstrak</div></div>
+        <div><div class='sec-title'>Distribusi Demografi dan Fitur Ekstraksi</div>
+        <div class='sec-desc'>Menganalisis sebaran kategori, pendidikan, sertifikasi, dan pengalaman kandidat</div></div>
     </div>
     """, unsafe_allow_html=True)
 
-    col1, col2 = st.columns([3, 2])
+    col1, col2 = st.columns([1, 1])
 
     with col1:
+        # VISUALISASI 1: Bar Chart Distribusi Kategori
         cat_counts = df['Category'].value_counts().reset_index()
         cat_counts.columns = ['Category','Count']
-        cat_counts['Pct'] = (cat_counts['Count'] / cat_counts['Count'].sum() * 100).round(1)
-
         fig_bar = go.Figure(go.Bar(
             x=cat_counts['Count'],
             y=cat_counts['Category'],
             orientation='h',
             marker=dict(
                 color=cat_counts['Count'],
-                colorscale=[[0,'#1e3a5f'],[0.5,'#2563eb'],[1,'#38bdf8']],
-                showscale=False,
+                colorscale=[[0,'#1e3a5f'],[1,'#38bdf8']],
             ),
-            text=[f"{r['Count']} ({r['Pct']}%)" for _, r in cat_counts.iterrows()],
+            text=cat_counts['Count'],
             textposition='outside', textfont_size=10,
         ))
         fig_bar.update_layout(
-            LAYOUT, height=600,
+            LAYOUT, height=450,
             xaxis=dict(gridcolor='#0f2035', title='Jumlah Resume', range=[0, 160]),
-            yaxis=dict(autorange='reversed', title=None),
-            title='Jumlah Resume per Kategori Pekerjaan',
+            yaxis=dict(autorange='reversed', title=None, tickfont_size=9),
+            title='1. Jumlah Resume per Kategori Pekerjaan',
         )
         st.plotly_chart(fig_bar, use_container_width=True)
 
-    with col2:
+        # VISUALISASI 2: Donut Chart Pendidikan
         edu_counts = df['edu_label'].value_counts().reindex(EDU_ORDER).fillna(0)
-        fig_edu = go.Figure(go.Bar(
-            x=EDU_ORDER, y=edu_counts.values,
-            marker_color=EDU_COLORS,
-            text=[f'{int(v)}' for v in edu_counts.values],
-            textposition='outside',
-        ))
-        fig_edu.update_layout(LAYOUT, height=300, title='Ekstraksi Tingkat Pendidikan',
-                              xaxis=dict(tickfont_size=9, title=None),
-                              yaxis=dict(title='Jumlah', gridcolor='#0f2035'))
-        st.plotly_chart(fig_edu, use_container_width=True)
+        fig_edu_pie = px.pie(
+            values=edu_counts.values,
+            names=EDU_ORDER,
+            color_discrete_sequence=PALETTE,
+            hole=0.5
+        )
+        fig_edu_pie.update_traces(textinfo='label+percent', textfont_size=10)
+        fig_edu_pie.update_layout(LAYOUT, height=350, title='2. Komposisi Tingkat Pendidikan Terdeteksi', showlegend=False)
+        st.plotly_chart(fig_edu_pie, use_container_width=True)
 
+        # VISUALISASI 3: Pie Chart Sertifikasi
         cert_vals = df['has_cert'].value_counts()
         fig_cert = go.Figure(go.Pie(
-            labels=['Ada Sertifikasi','Tidak Ada'],
+            labels=['Memiliki Sertifikasi','Tidak Ditemukan'],
             values=[cert_vals.get(1,0), cert_vals.get(0,0)],
-            hole=0.55,
-            marker_colors=[C_AMBER, '#1e3a5f'],
+            hole=0.4,
+            marker_colors=['#fbbf24', '#1e3a5f'],
             textinfo='label+percent',
         ))
-        fig_cert.update_layout(LAYOUT, height=280, title='Persentase Sertifikasi Pelamar',
-                               showlegend=False)
+        fig_cert.update_layout(LAYOUT, height=300, title='3. Rasio Kepemilikan Sertifikasi Profesional', showlegend=False)
         st.plotly_chart(fig_cert, use_container_width=True)
+
+    with col2:
+        # VISUALISASI 4: Treemap Kategori Pekerjaan
+        fig_tree = px.treemap(
+            cat_counts, path=['Category'], values='Count',
+            color='Count', color_continuous_scale=[[0,'#1e3a5f'],[1,'#6366f1']]
+        )
+        fig_tree.update_layout(LAYOUT, height=450, title='4. Hierarki Proporsi Kategori Pekerjaan')
+        st.plotly_chart(fig_tree, use_container_width=True)
+
+        # VISUALISASI 5: Histogram Tahun Pengalaman
+        fig_exp = go.Figure(go.Histogram(
+            x=df[df['years_experience']>0]['years_experience'],
+            nbinsx=20, marker_color='#34d399',
+            marker_line_color='#060a10', marker_line_width=1,
+        ))
+        pct_no_exp = (df['years_experience']==0).mean()*100
+        fig_exp.update_layout(
+            LAYOUT, height=350,
+            title=f'5. Distribusi Tahun Pengalaman (Terdeteksi pada {100-pct_no_exp:.1f}% data)',
+            xaxis=dict(title='Tahun', gridcolor='#0f2035'),
+            yaxis=dict(title='Frekuensi', gridcolor='#0f2035')
+        )
+        st.plotly_chart(fig_exp, use_container_width=True)
+
+        # VISUALISASI 6: Stacked Bar Kategori vs Pendidikan
+        cross_tab = pd.crosstab(df['Category'], df['edu_label'])[EDU_ORDER]
+        top_cats_edu = cat_counts.head(10)['Category'].tolist()
+        cross_tab_top = cross_tab.loc[top_cats_edu]
+        
+        fig_stack = go.Figure()
+        for i, edu in enumerate(EDU_ORDER):
+            fig_stack.add_trace(go.Bar(
+                y=cross_tab_top.index, x=cross_tab_top[edu],
+                name=edu, orientation='h', marker_color=EDU_COLORS[i]
+            ))
+        fig_stack.update_layout(
+            LAYOUT, barmode='stack', height=300,
+            title='6. Komposisi Pendidikan pada 10 Kategori Teratas',
+            yaxis=dict(autorange='reversed', tickfont_size=9),
+            xaxis=dict(title='Jumlah Resume', gridcolor='#0f2035'),
+            legend=dict(orientation='h', y=-0.2, font_size=9)
+        )
+        st.plotly_chart(fig_stack, use_container_width=True)
 
     st.markdown("""
     <div class='insight'>
-    <p>💡 <strong>Kesimpulan Data Umum:</strong> Dataset memiliki sebaran kelas target yang sangat baik. Sebagian besar dari 24 kategori pekerjaan menampung 100 hingga 120 resume, hal ini sangat ideal untuk melatih model klasifikasi karena meminimalkan risiko ketidakseimbangan kelas. Ekstraksi pendidikan menunjukkan bahwa sebagian besar kandidat menuliskan kualifikasi Master atau Bachelor pada teks mereka.</p>
+    <p>💡 <strong>Kesimpulan Data Umum:</strong> Distribusi dataset sangat seimbang dengan proporsi mayoritas kategori berada pada angka 100 hingga 120 resume, sehingga sangat menguntungkan untuk menghindari bias pada model klasifikasi (Visualisasi 1 dan 4). Pada fitur ekstraksi, tingkat pendidikan Master dan Bachelor paling mendominasi (Visualisasi 2), dan hanya sekitar 12 persen kandidat yang menuliskan tahun pengalaman dalam format angka spesifik yang dapat diekstrak (Visualisasi 5).</p>
     </div>
     """, unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════════════════
+
 # PAGE 2 - ANALISIS TEKS & NLP
-# ══════════════════════════════════════════════════════════════════
-elif page == "🧠 Insight For NLP":
+elif page == "🧠 Analisis Teks & NLP":
     st.markdown("""<div class='sec-head'><div class='sec-icon'>📝</div>
-    <div><div class='sec-title'>Karakteristik Teks dan Kata Kunci</div>
-    <div class='sec-desc'>Analisis panjang token dan frekuensi kata kunci untuk pengembangan NLP</div>
+    <div><div class='sec-title'>Karakteristik Token Teks dan Pemetaan Kata Kunci</div>
+    <div class='sec-desc'>Analisis komprehensif panjang dokumen dan term frequency untuk parameter NLP</div>
     </div></div>""", unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
     with col1:
+        # VISUALISASI 1: Boxplot Panjang Token
         order_wc = df.groupby('Category')['word_count'].median().sort_values(ascending=False).index
-
         fig_box = go.Figure()
-        for i, cat in enumerate(order_wc[:15]): 
+        for i, cat in enumerate(order_wc[:12]): 
             sub = df[df['Category']==cat]
             fig_box.add_trace(go.Box(
                 y=sub['word_count'], name=cat,
                 marker_color=PALETTE[i % len(PALETTE)],
                 line_color=PALETTE[i % len(PALETTE)],
-                boxpoints='outliers',
-                marker=dict(size=3, opacity=0.5),
+                boxpoints='outliers', marker=dict(size=3, opacity=0.5),
             ))
         fig_box.update_layout(
             LAYOUT, height=450,
-            title='Sebaran Panjang Token Kata (Top 15 Kategori)',
+            title='1. Sebaran Panjang Kata per Kategori (Deteksi Outlier Teks)',
             xaxis=dict(tickangle=-40, tickfont_size=9, title=None),
             yaxis=dict(title='Jumlah Kata', gridcolor='#0f2035'),
             showlegend=False,
         )
         st.plotly_chart(fig_box, use_container_width=True)
 
-    with col2:
-        sample = df.sample(min(500, len(df)), random_state=42)
+        # VISUALISASI 2: Scatter Plot Kata vs Karakter
+        sample = df.sample(min(600, len(df)), random_state=42)
         fig_sc = px.scatter(
-            sample, x='word_count', y='char_count',
-            color='Category', opacity=0.65,
-            color_discrete_sequence=PALETTE,
-            hover_data={'Category':True,'word_count':True,'char_count':True},
-            title='Korelasi Panjang Kata vs Karakter (Sample 500)',
+            sample, x='word_count', y='char_count', color='Category',
+            opacity=0.7, color_discrete_sequence=PALETTE,
+            title='2. Korelasi Linier Jumlah Kata vs Karakter (Sample 600)',
         )
-        fig_sc.update_layout(LAYOUT, height=450,
-                             xaxis_title='Jumlah Kata',
-                             yaxis_title='Jumlah Karakter',
-                             legend=dict(font_size=9, bgcolor=CARD_BG))
+        fig_sc.update_layout(LAYOUT, height=350,
+                             xaxis_title='Jumlah Kata', yaxis_title='Jumlah Karakter',
+                             showlegend=False)
         st.plotly_chart(fig_sc, use_container_width=True)
 
-    st.markdown("<hr class='divider'>", unsafe_allow_html=True)
-    st.markdown("""<div class='sec-head'><div class='sec-icon'>🔑</div>
-    <div><div class='sec-title'>Frekuensi dan Pemetaan Kata Kunci Spesifik</div>
-    </div></div>""", unsafe_allow_html=True)
+        # VISUALISASI 3: Radar Chart Profil Teks
+        top6 = df['Category'].value_counts().head(6).index.tolist()
+        radar_feats  = ['tech_skill_count','soft_skill_count','edu_level','has_cert','word_count']
+        radar_labels = ['Tech Skill','Soft Skill','Edu Level','Sertifikasi','Word Count']
+        
+        f_min = df[radar_feats].min()
+        f_max = df[radar_feats].max()
+        fig_radar = go.Figure()
+        for i, cat in enumerate(top6):
+            sub_avg = df[df['Category']==cat][radar_feats].mean()
+            norm = ((sub_avg - f_min) / (f_max - f_min + 1e-9)).tolist()
+            vals = norm + [norm[0]]
+            fig_radar.add_trace(go.Scatterpolar(
+                r=vals, theta=radar_labels + [radar_labels[0]],
+                fill='toself', name=cat, line_color=PALETTE[i], opacity=0.8,
+            ))
+        fig_radar.update_layout(
+            LAYOUT, height=450,
+            title='3. Profil Rata-rata Fitur Teks Lintas Kategori (Normalisasi)',
+            polar=dict(
+                bgcolor='#060a10',
+                radialaxis=dict(gridcolor='#1a2744', tickfont_size=8, range=[0,1], showticklabels=False),
+                angularaxis=dict(gridcolor='#1a2744', tickfont_size=10, color='#94a3b8'),
+            ),
+            legend=dict(orientation='h', y=-0.2, font_size=9)
+        )
+        st.plotly_chart(fig_radar, use_container_width=True)
 
-    kw_pct = {
-        label: round(df['resume_lower'].str.contains(kw, na=False).sum()/len(df)*100, 1)
-        for kw, label in KEYWORDS.items()
-    }
-    kw_df2 = pd.Series(kw_pct).sort_values(ascending=True).reset_index()
-    kw_df2.columns = ['Keyword','Pct']
+    with col2:
+        # VISUALISASI 4: Violin Plot Densitas Total
+        fig_vio = go.Figure(go.Violin(
+            y=df['word_count'], box_visible=True, line_color='#38bdf8',
+            meanline_visible=True, points='outliers',
+            marker=dict(size=3, opacity=0.4),
+        ))
+        fig_vio.update_layout(LAYOUT, height=450,
+                              title='4. Densitas Keseluruhan Panjang Token Teks',
+                              yaxis_title='Jumlah Kata', xaxis_title=None)
+        st.plotly_chart(fig_vio, use_container_width=True)
 
-    col3, col4 = st.columns([2, 3])
-
-    with col3:
-        colors_kw = [C_BLUE if v >= 20 else '#4f46e5' for v in kw_df2['Pct']]
+        # VISUALISASI 5: Bar Chart Frekuensi Keyword
+        kw_pct = {label: round(df['resume_lower'].str.contains(kw, na=False).sum()/len(df)*100, 1) for kw, label in KEYWORDS.items()}
+        kw_df2 = pd.Series(kw_pct).sort_values(ascending=True).reset_index()
+        kw_df2.columns = ['Keyword','Pct']
+        colors_kw = ['#38bdf8' if v >= 20 else '#4f46e5' for v in kw_df2['Pct']]
+        
         fig_kw = go.Figure(go.Bar(
             x=kw_df2['Pct'], y=kw_df2['Keyword'], orientation='h',
-            marker_color=colors_kw,
-            text=[f'{v}%' for v in kw_df2['Pct']],
+            marker_color=colors_kw, text=[f'{v}%' for v in kw_df2['Pct']],
             textposition='outside',
         ))
         fig_kw.update_layout(
-            LAYOUT, height=420,
-            title='Frekuensi Kemunculan Keyword Total',
-            xaxis=dict(range=[0,115], title='Persentase (%)', gridcolor='#0f2035'),
-            yaxis_title=None,
+            LAYOUT, height=350,
+            title='5. Frekuensi Kemunculan Keyword pada Total Resume',
+            xaxis=dict(range=[0,115], title='Persentase (%)', gridcolor='#0f2035'), yaxis_title=None,
         )
         st.plotly_chart(fig_kw, use_container_width=True)
 
-    with col4:
+        # VISUALISASI 6: Heatmap Konsentrasi Keyword
         all_cats = df['Category'].value_counts().index.tolist()
         kw_list  = list(KEYWORDS.items())
         hm_z, hm_text = [], []
-        
         for kw, label in kw_list:
             row, row_txt = [], []
             for cat in all_cats[:12]: 
@@ -502,12 +523,11 @@ elif page == "🧠 Insight For NLP":
         fig_hm = go.Figure(go.Heatmap(
             z=hm_z, x=all_cats[:12], y=[l for _, l in kw_list],
             colorscale=[[0,'#060a10'],[0.3,'#1e3a5f'],[0.6,'#2563eb'],[1,'#38bdf8']],
-            text=hm_text, texttemplate='%{text}', textfont_size=9,
-            hoverongaps=False,
+            text=hm_text, texttemplate='%{text}', textfont_size=9, hoverongaps=False,
         ))
         fig_hm.update_layout(
-            LAYOUT, height=420,
-            title='Konsentrasi Keyword per Kategori (Top 12)',
+            LAYOUT, height=450,
+            title='6. Heatmap Konsentrasi Keyword per Kategori',
             xaxis=dict(tickangle=-35, tickfont_size=9, title=None),
             yaxis=dict(title=None, autorange='reversed'),
         )
@@ -515,13 +535,11 @@ elif page == "🧠 Insight For NLP":
 
     st.markdown("""
     <div class='insight'>
-    <p>💡 <strong>Insight Analisis Teks NLP:</strong> Rentang jumlah token per kategori menunjukkan variansi yang tinggi. Kategori BPO dan Information Technology memiliki teks paling panjang. Informasi distribusi word count ini sangat berguna sebagai panduan dalam menentukan nilai batas sequence (padding atau truncation) saat teks dimasukkan ke dalam pemodelan NLP. Pada peta frekuensi keyword, kata dominan seperti Management berpotensi hanya menjadi sekumpulan derau (noise) sehingga perlu dievaluasi kembali apakah kata tersebut sebaiknya ditambahkan ke dalam daftar stopword sebelum proses klasifikasi dilakukan.</p>
+    <p>💡 <strong>Insight Analisis Teks NLP:</strong> Berdasarkan Visualisasi 1 dan 4, rentang panjang token teks memiliki ekor kanan yang panjang, mengindikasikan keberadaan resume yang memuat informasi berlebih. Metrik ini krusial untuk menetapkan parameter batas token sequence maksimal (padding size) dalam arsitektur deep learning NLP. Selanjutnya pada Visualisasi 5 dan 6, kemunculan kata Management mendominasi di atas 85 persen pada hampir seluruh kelas. Karakteristik distribusi kata yang merata ini membuatnya bertindak sebagai noise (suara latar yang tidak menambah kekuatan prediktif kelas), sehingga sangat direkomendasikan untuk memasukkan kata tersebut ke dalam custom stopword list saat prapemrosesan vektorisasi data.</p>
     </div>
     """, unsafe_allow_html=True)
 
-# ══════════════════════════════════════════════════════
 # FOOTER
-# ══════════════════════════════════════════════════════
 st.markdown("""
 <div style='text-align:center;padding:20px 0 8px;color:#1e3a5f;font-size:0.75rem'>
     Path'Ora - Coding Camp 2026 powered by DBS Foundation - Tim CC26-PSU344 -
